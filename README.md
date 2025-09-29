@@ -7,7 +7,7 @@ Features:
 4. team = The name of the driver's team
 5. position = The current position of the driver in that lap
 6. tire_compound = SOFT,MEDIUM,HARD are dry tires, soft being faster, and hard lasting longer, INTERMEDIATE AND WET are for light rain and heavy rain
-7. tire_age = The number of laps completed with those tires
+7. tire_life = The number of laps completed with those tires
 8. lap_time = How long did the lap take to complete
 9. gat_to_ahead = How many seconds is the person ahead? NaN when in first place
 10. relative_pace = How fast is the driver compared to the rest? (Negative means faster, positive means slower)
