@@ -128,7 +128,7 @@ def get_weather_at_lap(weather, lap) -> dict:
 def get_event_schedule(year: int = datetime.datetime.now().year , n: int = 2) -> pd.DataFrame:
     """
     Get last [n] events of [year]
-    In default settings, we will get last 3 events of the current year
+    In default settings, we will get last 2 events of the current year
     Returns a schedule object which holds information about n events
     """
 

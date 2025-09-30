@@ -17,3 +17,5 @@ Features:
 14. rainfall = Boolean, true when it is raining
 
 The target: overtake_next_2_laps = Will the driver overtake in the next two laps?
+
+*Link to fastf1 documentation*: https://docs.fastf1.dev/ 
