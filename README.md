@@ -1,57 +1,86 @@
-## Explanation of features and target
+# F1 Overtaking Prediction Dataset
 
-Features:
-1. track = The race track of the race
-2. lap = Lap number
-3. driver = First three letter of their name, used to identify easily
-4. team = The name of the driver's team
-5. position = The current position of the driver in that lap
-6. tire_compound = SOFT,MEDIUM,HARD are dry tires, soft being faster, and hard lasting longer, INTERMEDIATE AND WET are for light rain and heavy rain
-7. tire_life = The number of laps completed with those tires
-8. fresh_tire = Boolean representing if tires are new this lap
-9. lap_time = How long did the lap take to complete
-10. stint = Stint number ( if they have done 0 stops, it s their first sting, if they have done 1 stop, it s their second stint, etc.)
-11. 
-    SpeedI1 (float): Speedtrap sector 1 [km/h]
+## Overview
+This dataset contains lap-by-lap telemetry data from Formula 1 races, designed for predicting whether a driver will overtake another car in the next 2 laps.
 
-    SpeedI2 (float): Speedtrap sector 2 [km/h]
+---
 
-    SpeedFL (float): Speedtrap at finish line [km/h]
+## Target Variable
 
-    SpeedST (float): Speedtrap on longest straight (Not sure) [km/h]
+**`overtake_next_2_laps`** - Will the driver overtake in the next two laps?
 
-10. s1,s2 and s3 = Sector recorded times
-11. track_status = A string that contains track status numbers for all track status that occurred during this lap.
-    1’: Track clear (beginning of session or to indicate the end
+---
 
-    of another status)
+## Features
 
-    ‘2’: Yellow flag (sectors are unknown)
+### Race Context
+| Feature | Description |
+|---------|-------------|
+| `track` | The race track of the race |
+| `lap` | Lap number |
+| `driver` | First three letters of their name, used to identify easily |
+| `team` | The name of the driver's team |
+| `position` | The current position of the driver in that lap |
 
-    ‘3’: ??? Never seen so far, does not exist?
+### Tire Data
+| Feature | Description |
+|---------|-------------|
+| `tire_compound` | SOFT, MEDIUM, HARD are dry tires (soft being faster, hard lasting longer), INTERMEDIATE and WET are for light rain and heavy rain |
+| `tire_life` | The number of laps completed with those tires |
+| `fresh_tire` | Boolean representing if tires are new this lap |
+| `stint` | Stint number (if they have done 0 stops, it's their first stint; if they have done 1 stop, it's their second stint, etc.) |
 
-    ‘4’: Safety Car
+### Performance Data
+| Feature | Description |
+|---------|-------------|
+| `lap_time` | How long did the lap take to complete |
+| `s1`, `s2`, `s3` | Sector recorded times |
+| `speed_i1` | Speedtrap sector 1 [km/h] |
+| `speed_i2` | Speedtrap sector 2 [km/h] |
+| `speed_fl` | Speedtrap at finish line [km/h] |
+| `speed_st` | Speedtrap on longest straight (Not sure) [km/h] |
 
-    ‘5’: Red Flag
+### Track Conditions
+| Feature | Description |
+|---------|-------------|
+| `track_status` | A string that contains track status numbers for all track status that occurred during this lap |
 
-    ‘6’: Virtual Safety Car deployed
+**Track Status Codes:**
+- `'1'` - Track clear (beginning of session or to indicate the end of another status)
+- `'2'` - Yellow flag (sectors are unknown)
+- `'3'` - ??? Never seen so far, does not exist?
+- `'4'` - Safety Car
+- `'5'` - Red Flag
+- `'6'` - Virtual Safety Car deployed
+- `'7'` - Virtual Safety Car ending (as indicated on the drivers steering wheel, on TV and so on; status '1' will mark the actual end)
 
-    ‘7’: Virtual Safety Car ending (As indicated on the drivers steering wheel, on tv and so on; status ‘1’ will mark the actual end)
+### Weather Data
+| Feature | Description |
+|---------|-------------|
+| `air_temp` | Air temperature |
+| `track_temp` | Track temperature |
+| `humidity` | Humidity |
+| `rainfall` | Boolean, true when it is raining |
+| `wind_speed` | Wind speed [m/s] |
+| `wind_direction` | Wind direction [°] (0°-359°) |
 
-12. air_temp = Air temperature
-13. track_temp = Track temperature
-14. humidity = Humidity
-15. rainfall = Boolean, true when it is raining
-16. wind_speed = Wind speed [m/s]
-17. wind_direction = Wind direction [°] (0°-359°)
-18. accurate =  Indicates that the lap start and end time are synced correctly with other laps. Do not confuse this with the accuracy of the lap time or sector times. They are always considered to be accurate if they exist! If this value is True, the lap has passed as basic accuracy check for timing data. This does not guarantee accuracy but laps marked as inaccurate need to be handled with caution. They might contain errors which can not be spotted easily. Laps need to satisfy the following criteria to be marked as accurate
+### Data Quality
+| Feature | Description |
+|---------|-------------|
+| `accurate` | Indicates that the lap start and end time are synced correctly with other laps. Do not confuse this with the accuracy of the lap time or sector times. They are always considered to be accurate if they exist! If this value is True, the lap has passed a basic accuracy check for timing data. This does not guarantee accuracy but laps marked as inaccurate need to be handled with caution. They might contain errors which cannot be spotted easily. Laps need to satisfy the following criteria to be marked as accurate |
 
-Extra feature ideas:
-- gat_to_ahead = How many seconds is the person ahead? NaN when in first place
-- relative_pace = How fast is the driver compared to the rest? (Negative means faster, positive means slower)
-- drs_available = Does the driver have drs available? True when gap is smaller than 1s
+---
 
-The target: 
-- overtake_next_2_laps = Will the driver overtake in the next two laps?
+## Extra Feature Ideas
 
-*Link to fastf1 documentation*: https://docs.fastf1.dev/ 
+| Feature | Description |
+|---------|-------------|
+| `gap_to_ahead` | How many seconds is the person ahead? NaN when in first place |
+| `relative_pace` | How fast is the driver compared to the rest? (Negative means faster, positive means slower) |
+| `drs_available` | Does the driver have DRS available? True when gap is smaller than 1s |
+
+---
+
+## Data Source
+
+**Link to FastF1 documentation:** https://docs.fastf1.dev/
