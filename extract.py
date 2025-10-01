@@ -56,7 +56,9 @@ def get_weather_at_lap(weather, lap) -> dict:
         'air_temp': w['AirTemp'],
         'track_temp': w['TrackTemp'],
         'humidity': w['Humidity'],
-        'rainfall': w['Rainfall']
+        'rainfall': w['Rainfall'],
+        'wind_speed': w['WindSpeed'],
+        'wind_direction': w['WindDirection'],
     }
 
 def get_event_schedule(year: int = datetime.datetime.now().year , n: int = 2) -> pd.DataFrame:
@@ -117,14 +119,26 @@ def get_data_of_race(race) -> list[dict[str,any]]:
                 'position': lap['Position'],
                 'tire_compound': lap['Compound'],
                 'tire_life': lap['TyreLife'],
+                'fresh_tire': lap['FreshTyre'],
                 'lap_time': lap['LapTime'].total_seconds() if pd.notna(lap['LapTime']) else None,
+                'stint': lap['Stint'],
+                's1': lap['Sector1Time'].total_seconds(),
+                's2': lap['Sector2Time'].total_seconds(),
+                's3': lap['Sector3Time'].total_seconds(),
+                'speed_i1': lap['SpeedI1'],
+                'speed_i2': lap['SpeedI2'],  
+                'speed_fl': lap['SpeedFL'],
+                'speed_st': lap['SpeedST'],
+                'track_status': lap['TrackStatus'],
                 'air_temp': weather_data['air_temp'],
                 'track_temp': weather_data['track_temp'],
                 'humidity': weather_data['humidity'],
                 'rainfall': weather_data['rainfall'],
-                'overtake_next_2_laps': overtake
+                'wind_speed': weather_data['wind_speed'],
+                'wind_direction': weather_data['wind_direction'],
+                'overtake_next_2_laps': overtake,
+                'accurate': lap['IsAccurate']
             })
-
 
     return race_data
 
