@@ -67,7 +67,7 @@ This dataset contains lap-by-lap telemetry data from Formula 1 races, designed f
 ### Data Quality
 | Feature | Description |
 |---------|-------------|
-| `accurate` | Indicates that the lap start and end time are synced correctly with other laps. Do not confuse this with the accuracy of the lap time or sector times. They are always considered to be accurate if they exist! If this value is True, the lap has passed a basic accuracy check for timing data. This does not guarantee accuracy but laps marked as inaccurate need to be handled with caution. They might contain errors which cannot be spotted easily. Laps need to satisfy the following criteria to be marked as accurate |
+| `accurate` | Indicates that the lap start and end time are synced correctly with other laps. Do not confuse this with the accuracy of the lap time or sector times. They are always considered to be accurate if they exist! If this value is True, the lap has passed a basic accuracy check for timing data. This does not guarantee accuracy but laps marked as inaccurate need to be handled with caution. They might contain errors which cannot be spotted easily. Laps need to satisfy the following criteria to be marked as accurate: <br>• Not an inlap or outlap <br>• Set under green or yellow flag (the API sometimes has issues with data from SC/VSC laps) <br>• Is not the first lap after a safety car period (issues with SC/VSC might still appear on the first lap after it has ended) <br>• Has a value for lap time and all sector times <br>• The sum of the sector times matches the lap time (If this were to ever occur, it would also be logged separately as a data integrity error. You usually don't need to worry about this.) |
 
 ---
 
