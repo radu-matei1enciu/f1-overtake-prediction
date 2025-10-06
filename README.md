@@ -84,3 +84,5 @@ This dataset contains lap-by-lap telemetry data from Formula 1 races, designed f
 ## Data Source
 
 **Link to FastF1 documentation:** https://docs.fastf1.dev/
+
+**Interesting link for more data:** https://www.f1-tempo.com/
