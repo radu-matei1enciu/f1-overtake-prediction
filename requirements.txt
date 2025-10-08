@@ -6,3 +6,4 @@ seaborn==0.13.2
 scikit-learn==1.7.2
 tensorflow==2.20.0
 fastf1==3.6.1
+missingno==0.5.2
