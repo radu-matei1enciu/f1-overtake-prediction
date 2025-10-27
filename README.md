@@ -115,3 +115,16 @@ XGBoost - Gradient boosting with class weighting
 
 All models were tuned using GridSearchCV or RandomizedSearchCV with stratified cross-validation and evaluated on various validation metrics.
 
+#### Key Results:
+
+We selected Logistic Regression as the final model, as it was the best of the poor choices we had. Logistic Regression demonstrated the highest recall among the tested models, meaning it is better at identifying laps where overtakes are likely to occur. This still provides the value of highlighting when battles are likely to occur - battles don't necessarily have a positive outcome, but are closely related to overtaking. Additionally, Logistic Regression is highly interpretable, making it possible to understand which features (e.g., tire compound, speed trap performance, lap phase) contribute most to overtaking likelihood, which is useful for communicating insights to non-technical users.
+
+Selected Model: Logistic Regression 
+
+Test Performance: F1=0.252, Precision=0.145, Recall=0.953, Accuracy=0.214
+
+Our model does not achieve accurate overtake prediction in the conventional sense. The low precision, accuracy, and discriminative metrics confirm what we suspected: publicly available race data lacks the granular signals needed to cleanly distinguish overtaking events from routine racing laps. In practical terms, the model's predictive value for binary overtake classification is minimal - comparable to random chance.
+
+
+However, the model demonstrates consistently high recall, which reveals an important insight. It successfully identifies laps characterized by overtaking potential and competitive engagement - situations where drivers are closing gaps, leveraging tire advantages, or experiencing significant pace differentials. Rather than predicting overtakes definitively, the model highlights moments of racing intensity and competitive opportunity.
+
