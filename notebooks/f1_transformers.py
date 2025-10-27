@@ -1,50 +1,52 @@
 import pandas as pd
 from sklearn.base import BaseEstimator, TransformerMixin
 
+
 class F1SimpleImputer(BaseEstimator, TransformerMixin):
     """
     Simple per-driver median imputation for F1 performance data.
     Sufficient for low missing percentages (<5%).
     """
-    
+
     def __init__(self):
         self.driver_medians_ = {}
         self.global_medians_ = {}
-    
+
     def fit(self, X, y=None):
         """Learn per-driver medians from training data."""
         X = pd.DataFrame(X)
-        
+
         # Performance columns with missing values
-        perf_cols = ['lap_time', 's1', 's2', 's3', 
+        perf_cols = ['lap_time', 's1', 's2', 's3',
                      'speed_i1', 'speed_i2', 'speed_fl', 'speed_st']
-        
+
         for col in perf_cols:
             if col in X.columns:
                 # Per-driver median
                 self.driver_medians_[col] = X.groupby('driver')[col].median().to_dict()
-                
+
                 # Global fallback
                 self.global_medians_[col] = X[col].median()
-        
+
         return self
-    
+
     def transform(self, X):
         """Apply per-driver medians."""
         X = pd.DataFrame(X).copy()
-        
+
         for col in self.driver_medians_.keys():
             if col in X.columns:
                 # Fill with driver's median, fallback to global
                 X[col] = X.apply(
                     lambda row: self.driver_medians_[col].get(
-                        row['driver'], 
+                        row['driver'],
                         self.global_medians_[col]
                     ) if pd.isna(row[col]) else row[col],
                     axis=1
                 )
-        
+
         return X
+
 
 class F1FeatureCreator(BaseEstimator, TransformerMixin):
     """
@@ -121,8 +123,26 @@ class F1FeatureCreator(BaseEstimator, TransformerMixin):
         # Drop intermediate feature
         X = X.drop(columns=['cumulative_time'], errors='ignore')
 
-        return X
 
+        engineered_features = [
+            'gap_to_ahead', 'relative_pace', 'drs_available',
+            'tire_age_group', 'compound_delta_ahead', 'undercut_attempt',
+            'likely_drs_zone', 'drs_zone_and_available', 'gap_trend',
+            'position_gain_2laps', 'teammate_ahead', 'yellow_nearby',
+            'stint_type', 'field_density_nearby', 'undercut_opportunity',
+            'delta_to_lead', 'stint_vs_field_median', 'lap_phase',
+            'is_track_clear', 'is_yellow_flag', 'is_safety_car', 'is_red_flag', 'is_vsc'
+        ]
+
+        for feature in engineered_features:
+            if feature in X.columns:
+                # Fill NaN with appropriate defaults
+                if X[feature].dtype in ['object', 'category']:
+                    X[feature] = X[feature].fillna('unknown')  # Categorical features
+                else:
+                    X[feature] = X[feature].fillna(0)  # Numerical features
+
+        return X
 
     # --- Feature helpers ---
 
@@ -154,7 +174,7 @@ class F1FeatureCreator(BaseEstimator, TransformerMixin):
         lap = row['lap']
         driver = row['driver']
         if position == 1 or lap < 2: return 0
-        prev_row = X.loc[(X['driver'] == driver) & (X['lap'] == lap-1)]
+        prev_row = X.loc[(X['driver'] == driver) & (X['lap'] == lap - 1)]
         mask_ahead = (X['lap'] == lap) & (X['position'] == position - 1)
         ahead = X.loc[mask_ahead]
         if prev_row.empty or ahead.empty: return 0
@@ -172,14 +192,14 @@ class F1FeatureCreator(BaseEstimator, TransformerMixin):
         driver = row['driver']
         lap = row['lap']
         if lap < 2: return 0.0
-        prev = X.loc[(X['driver'] == driver) & (X['lap'] == lap-1)]
+        prev = X.loc[(X['driver'] == driver) & (X['lap'] == lap - 1)]
         if prev.empty: return 0.0
         return row.get('gap_to_ahead', 0.0) - prev.iloc[0].get('gap_to_ahead', 0.0)
 
     def _position_gain(self, X, row, laps=2):
         driver = row['driver']
         lap = row['lap']
-        old = X.loc[(X['driver'] == driver) & (X['lap'] == lap-laps)]
+        old = X.loc[(X['driver'] == driver) & (X['lap'] == lap - laps)]
         if old.empty: return 0
         return old.iloc[0]['position'] - row['position']
 
@@ -197,7 +217,7 @@ class F1FeatureCreator(BaseEstimator, TransformerMixin):
         lap = row['lap']
         pos = row['position']
         # Naive: check yellow flags on this lap or +/-1 position
-        mask = (X['lap'] == lap) & (X['position'].isin([pos, pos-1, pos+1]))
+        mask = (X['lap'] == lap) & (X['position'].isin([pos, pos - 1, pos + 1]))
         subset = X.loc[mask]
         return int(subset['track_status'].str.contains('2', na=False).any()) if 'track_status' in subset.columns else 0
 
@@ -211,7 +231,7 @@ class F1FeatureCreator(BaseEstimator, TransformerMixin):
     def _field_density_nearby(self, X, row):
         lap = row['lap']
         cum_time = row.get('cumulative_time', None)
-        if cum_time is None: return 0
+        if cum_time is None or pd.isna(cum_time): return 0
         lap_mask = X['lap'] == lap
         nearby = X[lap_mask]
         diffs = abs(nearby['cumulative_time'] - cum_time)
@@ -235,7 +255,7 @@ class F1FeatureCreator(BaseEstimator, TransformerMixin):
     def _delta_to_lead(self, X, row):
         lap = row['lap']
         cum_time = row.get('cumulative_time', None)
-        if cum_time is None: return 0.0
+        if cum_time is None or pd.isna(cum_time): return 0.0
         lead = X.loc[(X['lap'] == lap) & (X['position'] == 1)]
         if lead.empty: return 0.0
         return cum_time - lead.iloc[0]['cumulative_time']
@@ -258,7 +278,6 @@ class F1FeatureCreator(BaseEstimator, TransformerMixin):
         return X['lap'].apply(lambda l: "early" if l <= cut1 else "mid" if l <= cut2 else "late")
 
     # --- Keep old features for completeness ---
-    # _get_gap_to_ahead, _get_relative_pace, _is_drs_available, _transform_status_code
     def _get_gap_to_ahead(self, X, row):
         position = row['position']
         lap_number = row['lap']
@@ -280,7 +299,7 @@ class F1FeatureCreator(BaseEstimator, TransformerMixin):
         mask_driver = (X['driver'] == driver) & (X['lap'] >= lap_number - 2) & (X['lap'] <= lap_number)
         driver_laps = X.loc[mask_driver].copy()
         if driver_laps.empty:
-            return None
+            return 0.0
         clean_mask = pd.Series([True] * len(driver_laps), index=driver_laps.index)
         if 'pit_out_time' in driver_laps.columns:
             clean_mask = clean_mask & driver_laps['pit_out_time'].isna()
@@ -290,7 +309,7 @@ class F1FeatureCreator(BaseEstimator, TransformerMixin):
             clean_mask = clean_mask & (driver_laps['track_status'] == '1')
         driver_laps_clean = driver_laps.loc[clean_mask]
         if driver_laps_clean.empty or 'lap_time' not in driver_laps_clean.columns:
-            return None
+            return 0.0
         if pd.api.types.is_timedelta64_dtype(driver_laps_clean['lap_time']):
             driver_avg = driver_laps_clean['lap_time'].dt.total_seconds().mean()
         else:
@@ -298,7 +317,7 @@ class F1FeatureCreator(BaseEstimator, TransformerMixin):
         mask_field = (X['lap'] >= lap_number - 2) & (X['lap'] <= lap_number)
         field_laps = X.loc[mask_field].copy()
         if field_laps.empty:
-            return None
+            return 0.0
         field_clean_mask = pd.Series([True] * len(field_laps), index=field_laps.index)
         if 'pit_out_time' in field_laps.columns:
             field_clean_mask = field_clean_mask & field_laps['pit_out_time'].isna()
@@ -308,14 +327,14 @@ class F1FeatureCreator(BaseEstimator, TransformerMixin):
             field_clean_mask = field_clean_mask & (field_laps['track_status'] == '1')
         field_laps_clean = field_laps.loc[field_clean_mask]
         if field_laps_clean.empty or 'lap_time' not in field_laps_clean.columns:
-            return None
+            return 0.0
         if pd.api.types.is_timedelta64_dtype(field_laps_clean['lap_time']):
             field_avg = field_laps_clean['lap_time'].dt.total_seconds().mean()
         else:
             field_avg = field_laps_clean['lap_time'].mean()
         if pd.notna(driver_avg) and pd.notna(field_avg):
             return driver_avg - field_avg
-        return None
+        return 0.0
 
     def _is_drs_available(self, row):
         lap_number = row['lap']
@@ -342,3 +361,4 @@ class F1FeatureCreator(BaseEstimator, TransformerMixin):
             X['is_vsc'] = X['track_status'].str.contains('6', na=False).astype(int)
             X = X.drop(columns=['track_status'], errors='ignore')
         return X
+

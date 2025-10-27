@@ -1,6 +1,9 @@
 # F1 Overtaking Prediction
 
 ## Before running the notebooks : 
+
+All notebooks have been tested using python 3.13
+
 Install the dependencies with this command : pip install -r requirements.txt
 
 ## Overview
