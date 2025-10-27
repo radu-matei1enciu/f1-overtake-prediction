@@ -1,1 +1,117 @@
 # F1 Overtaking Prediction
+
+## Before running the notebooks : 
+Install the dependencies with this command : pip install -r requirements.txt
+
+## Overview
+A machine learning lifecycle to predict Formula 1 overtaking events within the next 2 laps using race telemetry, tire strategy, and environmental data from the FastF1 API.
+
+## Problem Statement
+Predicting rare overtaking events in F1 races by analyzing driver performance, tire degradation, DRS availability, and track conditions to support race strategy. 
+
+
+## ML Lifecycle
+### 1. Data Collection
+Source: FastF1 API.
+Features extracted:
+
+Performance: lap times, sector times (s1, s2, s3), speed traps
+
+Tire data: compound, age, stint, fresh tire indicator
+
+Weather: air/track temperature, humidity, wind speed/direction, rainfall
+
+Track conditions: yellow flags, safety car, VSC, red flag, track status
+
+Race context: position, lap number, driver, team
+
+### 2. Data Preparation
+Train/Val/Test split: 60/20/20 by complete races (prevents data leakage)
+Reasoning: Features like gap_to_ahead and relative_pace require full race context
+
+### 3. Exploratory Data Analysis
+
+The Exploratory Data Analysis includes detailed charts, findings and conclusions about these sections : 
+
+Data Quality Checks
+
+Missing Values Analysis
+
+Target Variable Analysis
+
+Tire Strategy Analysis
+
+Performance Metrics Analysis
+
+Weather and Track Conditions Analysis
+
+Team and Driver Analysis
+
+Correlation Analysis
+
+Outlier Detections and Analysis
+
+### 4. Feature Engineering
+Custom transformers (F1SimpleImputer, F1FeatureCreator):
+ 
+Imputation: Driver-specific median for missing telemetry (preserves performance differences)
+
+Created features:
+
+gap_to_ahead: Time gap to car ahead (seconds)
+
+relative_pace: Driver's 3-lap average pace vs. field
+
+drs_available: DRS zone activation flag 
+
+tire_age_group: Categorical tire wear (new/fresh/average/very worn)
+
+compound_delta_ahead: Tire advantage vs. car ahead
+
+gap_trend: Lap-to-lap gap change (closing in vs. falling behind)
+
+position_gain_2laps: Recent overtaking momentum
+
+field_density_nearby: Traffic indicator (cars within 2 seconds)
+
+Track status flags: is_track_clear, is_yellow_flag, is_safety_car, is_vsc
+
+Strategic indicators: undercut_attempt, teammate_ahead, stint_type, lap_phase
+
+### 5. Feature Transformation
+Numerical (25): Pass-through for tree models (no scaling needed)
+
+Ordinal: Tire compound (SOFT → MEDIUM → HARD → INTERMEDIATE → WET)
+
+Boolean (15): Pass-through (already 0/1)
+
+### 6. Feature Selection
+Variance Threshold (0.01): Removed 4 low-variance features (rainfall, is_red_flag, yellow_nearby, undercut_opportunity)
+
+Mutual Information: relative_pace strongest predictor (MI = 0.0695)
+
+RFECV (Random Forest): Selected 10 optimal features (F1 = 0.2518)
+Selected: lap, lap_time, s1, s2, s3, gap_to_ahead, relative_pace, gap_trend, delta_to_lead, driver
+
+### 7. Pipeline Design
+Scikit-learn Pipeline:
+
+Imputer → Feature Creator → Transformation → Variance Filter → RFECV 
+
+Serialization: preprocessing_pipeline.pkl saved for model training
+
+### 8. Model Training & Evaluation
+Models implemented and compared:
+
+Random Forest Classifier - Ensemble tree-based model with undersampling
+
+Logistic Regression - Linear baseline model with multiple solver configurations
+
+Gradient Boosting Classifier - Sequential ensemble learning
+
+K-Nearest Neighbors (KNN) - Instance-based learning algorithm
+
+XGBoost - Gradient boosting with class weighting 
+
+All models were tuned using GridSearchCV or RandomizedSearchCV with stratified cross-validation and evaluated on various validation metrics.
+
